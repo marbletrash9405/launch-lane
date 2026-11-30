@@ -56,6 +56,58 @@ paths:
                     items:
                       $ref: "#/components/schemas/PublicBusiness"
                 required: [businesses]
+  /listings/search:
+    get:
+      operationId: searchListings
+      tags: [businesses]
+      summary: Search live services and open jobs in the database, one page at a time
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [all, offering, job]
+        - name: category
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/BusinessCategory"
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [relevance, newest, oldest, name]
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 48
+      responses:
+        "200":
+          description: One page of matching listings and the total number of matches
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListingSearchResult"
+        "400":
+          description: Invalid search parameters
   /businesses/mine:
     get:
       operationId: getMyBusinesses
@@ -1319,6 +1371,59 @@ components:
           type: string
           maxLength: 1000
       required: [action]
+    ListingSearchItem:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum: [offering, job]
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        category:
+          $ref: "#/components/schemas/BusinessCategory"
+        description:
+          type: string
+        priceText:
+          type: string
+        timing:
+          type: [string, "null"]
+        studentName:
+          type: [string, "null"]
+        streetName:
+          type: [string, "null"]
+        businessId:
+          type: [string, "null"]
+          format: uuid
+        businessName:
+          type: [string, "null"]
+        photoUrls:
+          type: array
+          items:
+            type: string
+        logoUrl:
+          type: [string, "null"]
+        createdAt:
+          type: string
+      required: [kind, id, title, category, description, priceText, timing, studentName, streetName, businessId, businessName, photoUrls, logoUrl, createdAt]
+    ListingSearchResult:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ListingSearchItem"
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalPages:
+          type: integer
+      required: [items, total, page, pageSize, totalPages]
     PublicJob:
       type: object
       properties:

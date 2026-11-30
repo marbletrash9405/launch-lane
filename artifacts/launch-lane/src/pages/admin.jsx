@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import DemoDataPanel from "@/components/DemoDataPanel";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@clerk/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -249,6 +250,7 @@ export default function AdminPage() {
                 <div className="admin-actions"><button type="button" className="btn btn-sm btn-danger" disabled={deleteChatMessage.isPending} onClick={() => removeReportedMessage(report.messageId)}>Delete message</button><button type="button" className="btn btn-sm btn-outline" disabled={lockChatThread.isPending} onClick={() => setThreadLocked(report.threadId, report.locked)}>{report.locked ? "Unlock conversation" : "Lock conversation"}</button></div>
               </article>)}</div> : <div className="phase-empty"><p className="eyebrow">No reports</p><h2>No reported messages.</h2><p>New chat reports will appear here for review.</p></div>}
         </section>
+        <DemoDataPanel onChange={refreshAdmin} />
         <section className="admin-section email-section">
           <div className="phase-section-title"><div><p className="eyebrow">05 / Delivery checks</p><h2>Email log</h2><p className="phase-help">The database keeps the latest 500 email attempts, including after a restart.</p></div><button type="button" className="admin-refresh" onClick={() => emailLog.refetch()} disabled={emailLog.isFetching} data-testid="button-refresh-email-log">{emailLog.isFetching ? "Refreshing…" : "Refresh log"}</button></div>
           {emailLog.data?.notice && <p className="email-notice" data-testid="notice-email-log">{emailLog.data.notice}</p>}

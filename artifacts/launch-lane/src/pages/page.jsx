@@ -5,21 +5,21 @@ import Faq from "@/components/Faq";
 import { categories } from "@/data/categories";
 import { site } from "@/lib/site";
 import { IconRing, ShieldCheckIcon, GuardianIcon, MailIcon, ArrowIcon } from "@/components/Icons";
-import { useGetPublicBusinesses, getGetPublicBusinessesQueryKey } from "@workspace/api-client-react";
+import { useSearchListings, getSearchListingsQueryKey } from "@workspace/api-client-react";
 import { useMemo } from "react";
 
 export default function Home() {
-  const { data, isLoading, isError, refetch } = useGetPublicBusinesses({
-    query: { queryKey: getGetPublicBusinessesQueryKey() },
+  // Only the six newest live services are fetched (paged in the database).
+  const recentParams = { type: "offering", sort: "newest", page: 1, pageSize: 6 };
+  const { data, isLoading, isError, refetch } = useSearchListings(recentParams, {
+    query: { queryKey: getSearchListingsQueryKey(recentParams) },
   });
-  const recent = useMemo(() => (data?.businesses ?? []).slice(0, 6).map((business) => ({
-    ...business,
+  const recent = useMemo(() => (data?.items ?? []).map((item) => ({
+    ...item,
     type: "offering",
-    title: business.name,
-    name: business.studentName,
-    description: business.description,
-    pricingText: business.pricingText,
-  })), [data?.businesses]);
+    name: item.studentName ?? "Student",
+    pricingText: item.priceText,
+  })), [data?.items]);
 
   return (
     <>

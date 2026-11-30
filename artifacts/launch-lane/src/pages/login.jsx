@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import GoogleSignIn from "@/components/GoogleSignIn";
+import AuthPanel from "@/components/AuthPanel";
 import { site } from "@/lib/site";
 
 export const metadata = { title: "Log in" };
@@ -12,8 +12,7 @@ export default function LoginPage() {
           <h1>Log in</h1>
           <p className="login-note">Welcome back to {site.name}.</p>
 
-          <GoogleSignIn label="Continue with Google" />
-          <p className="auth-switch"><Link href="/sign-in">Sign in with an email code</Link></p>
+          <AuthPanel mode="login" />
 
           <p className="auth-switch">
             New to {site.name}? <Link href="/signup">Sign up</Link>

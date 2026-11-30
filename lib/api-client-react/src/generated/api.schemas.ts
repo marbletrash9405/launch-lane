@@ -159,6 +159,45 @@ export interface JobApplicationReviewInput {
   reason?: string;
 }
 
+export type ListingSearchItemKind = typeof ListingSearchItemKind[keyof typeof ListingSearchItemKind];
+
+
+export const ListingSearchItemKind = {
+  offering: 'offering',
+  job: 'job',
+} as const;
+
+export interface ListingSearchItem {
+  kind: ListingSearchItemKind;
+  id: string;
+  title: string;
+  category: BusinessCategory;
+  description: string;
+  priceText: string;
+  /** @nullable */
+  timing: string | null;
+  /** @nullable */
+  studentName: string | null;
+  /** @nullable */
+  streetName: string | null;
+  /** @nullable */
+  businessId: string | null;
+  /** @nullable */
+  businessName: string | null;
+  photoUrls: string[];
+  /** @nullable */
+  logoUrl: string | null;
+  createdAt: string;
+}
+
+export interface ListingSearchResult {
+  items: ListingSearchItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 export interface PublicJob {
   id: string;
   title: string;
@@ -562,6 +601,45 @@ export interface GuardianApproval {
 export type GetPublicBusinesses200 = {
   businesses: PublicBusiness[];
 };
+
+export type SearchListingsParams = {
+/**
+ * @maxLength 100
+ */
+q?: string;
+type?: SearchListingsType;
+category?: BusinessCategory;
+sort?: SearchListingsSort;
+/**
+ * @minimum 1
+ * @maximum 1000
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 48
+ */
+pageSize?: number;
+};
+
+export type SearchListingsType = typeof SearchListingsType[keyof typeof SearchListingsType];
+
+
+export const SearchListingsType = {
+  all: 'all',
+  offering: 'offering',
+  job: 'job',
+} as const;
+
+export type SearchListingsSort = typeof SearchListingsSort[keyof typeof SearchListingsSort];
+
+
+export const SearchListingsSort = {
+  relevance: 'relevance',
+  newest: 'newest',
+  oldest: 'oldest',
+  name: 'name',
+} as const;
 
 export type GetMyBusinesses200 = {
   businesses: StudentBusiness[];

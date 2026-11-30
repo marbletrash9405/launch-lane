@@ -1,6 +1,7 @@
 import { useAuth } from "@clerk/react";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
+import { SIGNUP_ROLE_KEY } from "@/components/AuthPanel";
 
 function responseError(data, fallback) {
   return typeof data?.error === "string" ? data.error : fallback;
@@ -17,7 +18,13 @@ export default function CompleteProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const requestedRole = new URLSearchParams(window.location.search).get("role");
+  // The role picked on the sign-up page (kept in the URL, or in this tab's
+  // storage when the person came back from Google).
+  const requestedRole = (() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("role");
+    if (fromUrl) return fromUrl;
+    try { return sessionStorage.getItem(SIGNUP_ROLE_KEY); } catch { return null; }
+  })();
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -46,6 +53,7 @@ export default function CompleteProfilePage() {
           throw new Error(responseError(data, "We couldn't load your account."));
         }
         if (!active) return;
+        try { sessionStorage.removeItem(SIGNUP_ROLE_KEY); } catch { /* ignore */ }
         if (data.profileComplete) {
           setLocation("/dashboard");
           return;

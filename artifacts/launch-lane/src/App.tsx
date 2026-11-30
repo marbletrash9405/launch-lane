@@ -12,8 +12,7 @@ import Login from '@/pages/login';
 import Signup from '@/pages/signup';
 import Dashboard from '@/pages/dashboard';
 import CompleteProfile from '@/pages/complete-profile';
-import ClerkSignInPage from '@/pages/clerk-sign-in';
-import ClerkSignUpPage from '@/pages/clerk-sign-up';
+import SsoCallbackPage from '@/pages/sso-callback';
 import NotFound from '@/pages/not_found';
 import ClerkAppShell from '@/components/ClerkAppShell';
 import AdminPage from '@/pages/admin';
@@ -44,8 +43,9 @@ function Router() {
         <Route path="/privacy" component={PrivacyPage} />
         <Route path="/guardian/approval/:token" component={GuardianApprovalPage} />
         <Route path="/complete-profile" component={CompleteProfile} />
-        <Route path="/sign-in/*?" component={ClerkSignInPage} />
-        <Route path="/sign-up/*?" component={ClerkSignUpPage} />
+        <Route path="/sso-callback" component={SsoCallbackPage} />
+        <Route path="/sign-in/*?"><Redirect to="/login" /></Route>
+        <Route path="/sign-up/*?"><Redirect to="/signup" /></Route>
         <Route path="/listings"><Redirect to="/explore" /></Route>
         <Route path="/apply"><Redirect to="/students#apply" /></Route>
         <Route path="/request"><Redirect to="/residents#post-a-job" /></Route>

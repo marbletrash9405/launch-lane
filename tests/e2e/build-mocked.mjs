@@ -19,8 +19,15 @@ await build({
       const emailOf = (id) => Buffer.from(id.slice(5), "base64url").toString();
       export const clerkMiddleware = () => (req, _res, next) => next();
       export const getAuth = (req) => { const id = req.headers["x-test-user"]; return { userId: id || null, sessionClaims: id ? {} : null }; };
-      export const clerkClient = { users: { getUser: async (id) => ({ id, firstName: emailOf(id).split("@")[0], lastName: "Test",
-        primaryEmailAddress: { emailAddress: emailOf(id), verification: { status: "verified" } } }) } };
+      const idOf = (email) => "user_" + Buffer.from(email).toString("base64url");
+      const created = globalThis.__clerkUsers = globalThis.__clerkUsers || new Map();
+      export const clerkClient = { users: {
+        getUser: async (id) => ({ id, firstName: emailOf(id).split("@")[0], lastName: "Test",
+          primaryEmailAddress: { emailAddress: emailOf(id), verification: { status: "verified" } } }),
+        getUserList: async ({ emailAddress }) => ({ data: emailAddress.filter((e) => created.has(idOf(e))).map((e) => ({ id: idOf(e) })), totalCount: 0 }),
+        createUser: async ({ emailAddress }) => { const id = idOf(emailAddress[0]); created.set(id, true); return { id }; },
+        deleteUser: async (id) => { created.delete(id); return { id }; },
+      } };
     ` : `
       const store = globalThis.__blobStore = new Map();
       export async function put(name, body, opts) {

@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { businessesTable } from "./businesses";
 import { usersTable } from "./users";
@@ -40,6 +41,11 @@ export const jobsTable = pgTable(
     index("jobs_resident_id_idx").on(table.residentId),
     index("jobs_business_id_idx").on(table.businessId),
     index("jobs_status_created_at_idx").on(table.status, table.createdAt),
+    // Full-text search for Explore (see routes/search.ts; the expression must match).
+    index("jobs_search_idx").using(
+      "gin",
+      sql`to_tsvector('english', coalesce(${table.title}, '') || ' ' || coalesce(${table.description}, '') || ' ' || coalesce(${table.payText}, '') || ' ' || coalesce(${table.timing}, ''))`,
+    ),
   ],
 );
 

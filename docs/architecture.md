@@ -73,6 +73,18 @@ A neighborhood marketplace connecting Mercer Crossing students with nearby resid
 - Terms and Privacy pages are placeholders for founder review. The privacy page describes the collected profile, address, photo, and chat data and explains the deletion-request contact.
 - The administrator email log is database-backed and retains the latest 500 attempts.
 
+## Search
+
+- Explore and the home page use `GET /api/listings/search` (`routes/search.ts`): live services and open jobs are searched, filtered (type, category), sorted and paged in Postgres (`LIMIT/OFFSET`, `count(*) OVER()`), using GIN full-text indexes (`businesses_search_idx`, `jobs_search_idx`) with prefix matching. The browser only holds one page; search state is kept in the address bar.
+
+## Sign-up and log-in
+
+- Launch Lane's own panel (`components/AuthPanel.jsx`) uses Clerk's custom-flow API: "Continue with Google" goes straight to Google (`signUp.sso` / `signIn.sso`, returning to `/sso-callback`), and email uses a one-time code. On sign-up the chosen role travels in the URL and this tab's storage to `/complete-profile`. An email that already has an account is logged in instead; a log-in email with no account is sent to sign-up.
+
+## Demo data
+
+- `/admin` → Demo data adds sample accounts (`users.is_demo`) with businesses, jobs, an opening, bookings, applications and chats, and removes them (and everything they own) in one step. Three demo logins use Clerk test emails (`demo.sam/nina/pat+clerk_test@example.com`, code 424242), which work on Clerk development instances. Emails to `+clerk_test` addresses are only logged.
+
 ## Business logos
 
 - A business can have one optional logo (`businesses.logo_path`). It is uploaded and checked exactly like photos (private WebP, ≤210 KB, the owner's own upload) and served by `/api/storage/objects/*` publicly only while the business is live; owner and admin can see it during review. Logos display uncropped on a white tile.

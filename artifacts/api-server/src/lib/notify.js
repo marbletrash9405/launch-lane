@@ -106,7 +106,7 @@ export async function sendEmail({
     detail: null,
   };
 
-  if ([...entry.to, ...entry.cc].some((email) => /\.invalid$/i.test(email))) {
+  if ([...entry.to, ...entry.cc].some((email) => /\.invalid$/i.test(email) || /\+clerk_test@/i.test(email))) {
     entry.detail = "Synthetic test recipient; logged only to avoid sending to a nonexistent inbox.";
     await recordEmail(entry);
     return { status: entry.status, id: entry.id };

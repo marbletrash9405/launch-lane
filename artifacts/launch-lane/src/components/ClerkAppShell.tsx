@@ -94,8 +94,8 @@ export default function ClerkAppShell({
     <ClerkProvider
       publishableKey={clerkPubKey}
       appearance={appearance}
-      signInUrl={`${basePath}/sign-in`}
-      signUpUrl={`${basePath}/sign-up`}
+      signInUrl={`${basePath}/login`}
+      signUpUrl={`${basePath}/signup`}
       localization={{
         signIn: {
           start: {

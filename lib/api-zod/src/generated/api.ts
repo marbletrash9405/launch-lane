@@ -35,6 +35,50 @@ export const GetPublicBusinessesResponse = zod.object({
 
 
 /**
+ * @summary Search live services and open jobs in the database, one page at a time
+ */
+export const searchListingsQueryQMax = 100;
+
+export const searchListingsQueryPageMax = 1000;
+
+export const searchListingsQueryPageSizeMax = 48;
+
+
+
+export const SearchListingsQueryParams = zod.object({
+  "q": zod.coerce.string().max(searchListingsQueryQMax).optional(),
+  "type": zod.enum(['all', 'offering', 'job']).optional(),
+  "category": zod.enum(['Bin cleaning', 'Lawn care', 'Babysitting', 'Pet care', 'Digital support', 'Hauling', 'Tutoring', 'Others']).optional(),
+  "sort": zod.enum(['relevance', 'newest', 'oldest', 'name']).optional(),
+  "page": zod.coerce.number().int().min(1).max(searchListingsQueryPageMax).optional(),
+  "pageSize": zod.coerce.number().int().min(1).max(searchListingsQueryPageSizeMax).optional()
+})
+
+export const SearchListingsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "kind": zod.enum(['offering', 'job']),
+  "id": zod.uuid(),
+  "title": zod.string(),
+  "category": zod.enum(['Bin cleaning', 'Lawn care', 'Babysitting', 'Pet care', 'Digital support', 'Hauling', 'Tutoring', 'Others']),
+  "description": zod.string(),
+  "priceText": zod.string(),
+  "timing": zod.string().nullable(),
+  "studentName": zod.string().nullable(),
+  "streetName": zod.string().nullable(),
+  "businessId": zod.uuid().nullable(),
+  "businessName": zod.string().nullable(),
+  "photoUrls": zod.array(zod.string()),
+  "logoUrl": zod.string().nullable(),
+  "createdAt": zod.string()
+})),
+  "total": zod.int(),
+  "page": zod.int(),
+  "pageSize": zod.int(),
+  "totalPages": zod.int()
+})
+
+
+/**
  * @summary List the signed-in student's businesses
  */
 export const GetMyBusinessesResponse = zod.object({

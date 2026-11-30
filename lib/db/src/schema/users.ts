@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   pgEnum,
   pgTable,
   text,
@@ -18,6 +19,9 @@ export const usersTable = pgTable(
     email: text("email").notNull(),
     name: text("name").notNull(),
     role: userRoleEnum("role").notNull(),
+    // Sample accounts added from /admin for reviewers; "Remove demo data"
+    // deletes them and everything they own (businesses, jobs, chats...).
+    isDemo: boolean("is_demo").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

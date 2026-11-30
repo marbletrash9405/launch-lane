@@ -62,12 +62,14 @@ import type {
   JobApplicationReviewInput,
   JobInput,
   JobReviewInput,
+  ListingSearchResult,
   RequestBusinessPhotoUpload200,
   RequestBusinessPhotoUploadBody,
   ResidentBooking,
   ResidentJob,
   ReviewBusinessBody,
   ReviewBusinessMediaBody,
+  SearchListingsParams,
   SetAdminBusinessPauseBody,
   SetBusinessPauseBody,
   StudentBusiness,
@@ -294,6 +296,114 @@ export function useGetPublicBusinesses<TData = Awaited<ReturnType<typeof getPubl
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetPublicBusinessesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSearchListingsUrl = (params?: SearchListingsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/listings/search?${stringifiedParams}` : `/api/listings/search`
+}
+
+/**
+ * @summary Search live services and open jobs in the database, one page at a time
+ */
+export const searchListings = async (params?: SearchListingsParams, options?: Parameters<typeof customFetch>[1]): Promise<ListingSearchResult> => {
+
+  return customFetch<ListingSearchResult>(getSearchListingsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSearchListingsQueryKey = (params?: SearchListingsParams,) => {
+    return [
+    `/api/listings/search`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchListingsQueryOptions = <TData = Awaited<ReturnType<typeof searchListings>>, TError = ErrorType<void>>(params?: SearchListingsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchListings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchListingsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchListings>>> = ({ signal }) => searchListings(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchListings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchListingsQueryResult = NonNullable<Awaited<ReturnType<typeof searchListings>>>
+export type SearchListingsQueryError = ErrorType<void>
+
+
+export function useSearchListings<TData = Awaited<ReturnType<typeof searchListings>>, TError = ErrorType<void>>(
+ params: undefined |  SearchListingsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchListings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchListings>>,
+          TError,
+          Awaited<ReturnType<typeof searchListings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchListings<TData = Awaited<ReturnType<typeof searchListings>>, TError = ErrorType<void>>(
+ params?: SearchListingsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchListings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchListings>>,
+          TError,
+          Awaited<ReturnType<typeof searchListings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchListings<TData = Awaited<ReturnType<typeof searchListings>>, TError = ErrorType<void>>(
+ params?: SearchListingsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchListings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search live services and open jobs in the database, one page at a time
+ */
+
+export function useSearchListings<TData = Awaited<ReturnType<typeof searchListings>>, TError = ErrorType<void>>(
+ params?: SearchListingsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchListings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchListingsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -9,6 +9,8 @@ import guardianRouter from "./guardian";
 import guardianDashboardRouter from "./guardian-dashboard";
 import chatRouter from "./chat";
 import storageRouter from "./storage";
+import searchRouter from "./search";
+import demoRouter from "./demo";
 
 const router: IRouter = Router();
 
@@ -22,5 +24,7 @@ router.use(guardianRouter);
 router.use(guardianDashboardRouter);
 router.use(chatRouter);
 router.use(storageRouter);
+router.use(searchRouter);
+router.use(demoRouter);
 
 export default router;

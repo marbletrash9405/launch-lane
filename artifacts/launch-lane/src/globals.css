@@ -849,3 +849,18 @@ p { margin: 0; }
 
 .admin-pending-media { border: 1px dashed var(--line, #e4dccb); border-radius: 14px; padding: 12px 14px; margin: 10px 0; background: #fffdf7; }
 .admin-pending-media .photo-strip { margin: 8px 0; }
+
+/* Explore paging */
+.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 32px; }
+.pagination-item { display: inline-flex; align-items: center; gap: 8px; }
+.pagination-page { min-width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); color: var(--ink, #2b2620); font-weight: 600; cursor: pointer; }
+.pagination-page[aria-current="page"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.pagination-gap { color: var(--muted); }
+.grid-3.is-refreshing { opacity: .6; transition: opacity .15s; }
+
+/* Sign-up / log-in panel */
+.auth-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.auth-panel .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.demo-logins ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.demo-logins code { background: var(--sand); padding: 2px 6px; border-radius: 6px; font-size: .85rem; }

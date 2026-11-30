@@ -10,7 +10,7 @@ export default function SignupPage() {
       <div className="wrap">
         <div className="login-card">
           <h1>Sign up</h1>
-          <p className="login-note">Create your {site.name} account with Google.</p>
+          <p className="login-note">Pick how you&apos;ll use {site.name}, then continue with Google or your email.</p>
 
           <SignupForm community={site.community} />
 

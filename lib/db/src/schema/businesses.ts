@@ -1,4 +1,5 @@
-import { jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
 
 export const businessStatusEnum = pgEnum("business_status", [
@@ -39,6 +40,13 @@ export const businessesTable = pgTable("businesses", {
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
-});
+}, (table) => [
+  // Full-text search for Explore (see routes/search.ts; the expression must match).
+  index("businesses_search_idx").using(
+    "gin",
+    sql`to_tsvector('english', coalesce(${table.name}, '') || ' ' || coalesce(${table.description}, '') || ' ' || coalesce(${table.pricingText}, ''))`,
+  ),
+  index("businesses_status_created_at_idx").on(table.status, table.createdAt),
+]);
 
 export type Business = typeof businessesTable.$inferSelect;
