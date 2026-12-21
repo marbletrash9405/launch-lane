@@ -20,6 +20,8 @@ import GuardianApprovalPage from '@/pages/guardian-approval';
 import MessagesPage from '@/pages/messages';
 import TermsPage from '@/pages/terms';
 import PrivacyPage from '@/pages/privacy';
+import CookiesPage from '@/pages/cookies';
+import AccessibilityPage from '@/pages/accessibility';
 
 import './globals.css';
 
@@ -41,6 +43,8 @@ function Router() {
         <Route path="/messages/:threadId" component={MessagesPage} />
         <Route path="/terms" component={TermsPage} />
         <Route path="/privacy" component={PrivacyPage} />
+        <Route path="/cookies" component={CookiesPage} />
+        <Route path="/accessibility" component={AccessibilityPage} />
         <Route path="/guardian/approval/:token" component={GuardianApprovalPage} />
         <Route path="/complete-profile" component={CompleteProfile} />
         <Route path="/sso-callback" component={SsoCallbackPage} />
@@ -60,8 +64,9 @@ function App() {
   return (
     <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <ClerkAppShell>
+        <a className="skip-link" href="#main-content">Skip to main content</a>
         <Header />
-        <main><Router /></main>
+        <main id="main-content" tabIndex={-1}><Router /></main>
         <Footer />
       </ClerkAppShell>
     </WouterRouter>

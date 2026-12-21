@@ -69,6 +69,7 @@ export const SearchListingsResponse = zod.object({
   "businessName": zod.string().nullable(),
   "photoUrls": zod.array(zod.string()),
   "logoUrl": zod.string().nullable(),
+  "isDemo": zod.boolean().describe('True for sample listings added from /admin; shown with a "Sample" label.'),
   "createdAt": zod.string()
 })),
   "total": zod.int(),

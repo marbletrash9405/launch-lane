@@ -148,6 +148,12 @@ importers:
       '@clerk/themes':
         specifier: ^2.4.57
         version: 2.4.57(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@fontsource/alfa-slab-one':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/figtree':
+        specifier: ^5.3.1
+        version: 5.3.1
     devDependencies:
       '@hookform/resolvers':
         specifier: ^3.10.0
@@ -706,6 +712,12 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource/alfa-slab-one@5.3.1':
+    resolution: {integrity: sha512-AlL+zOtjrykuaWlHPSFcyS3ULHhqc4FzoQCCfz/DqJ7gM9VzgGK16jt3jT8aG48nggLgyg+Ve71jXeQjWxdkdg==}
+
+  '@fontsource/figtree@5.3.1':
+    resolution: {integrity: sha512-gFL+iWf8pq4tHWaeRzPyQlZZF/0hqDOUhkg1y+6pRmVFmOUGn7GqasNFTmlWoiolxzAvEVjUdHD39Qio8zcK8Q==}
 
   '@hookform/resolvers@3.10.0':
     resolution: {integrity: sha512-79Dv+3mDF7i+2ajj7SkypSKHhl1cbln1OGavqrsF7p6mbUv11xpqpacPsGDCTRvCSjEEIez2ef1NveSVL3b0Ag==}
@@ -3760,6 +3772,10 @@ snapshots:
       react-dom: 19.2.9(react@19.2.9)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource/alfa-slab-one@5.3.1': {}
+
+  '@fontsource/figtree@5.3.1': {}
 
   '@hookform/resolvers@3.10.0(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.2.9))':
     dependencies:

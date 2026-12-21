@@ -21,7 +21,8 @@ const wide = await readFile(new URL("../../artifacts/api-server/src/lib/__fixtur
 
 console.log("Accounts");
 let r = await call("POST", "/api/auth/register", { user: STUDENT, json: { role: "student" } }); ok("student registers", r.status < 300, r.raw);
-r = await call("PATCH", "/api/auth/profile", { user: STUDENT, json: { age: 15, homeAddress: "123 Example Lane, Farmers Branch", guardianName: "Pat Parent", guardianEmail: "pat.parent@example.test" } }); ok("student profile saved", r.status < 300, r.raw);
+r = await call("PATCH", "/api/auth/profile", { user: STUDENT, json: { age: 15, homeAddress: "123 Example Lane, Farmers Branch", guardianName: "Pat Parent", guardianEmail: "pat.parent@example.test" } }); ok("profile refused without agreeing to the terms", r.status === 400 && /Terms/.test(r.data.error), r.raw);
+r = await call("PATCH", "/api/auth/profile", { user: STUDENT, json: { age: 15, homeAddress: "123 Example Lane, Farmers Branch", guardianName: "Pat Parent", guardianEmail: "pat.parent@example.test", acceptTerms: true } }); ok("student profile saved", r.status < 300, r.raw);
 r = await call("POST", "/api/auth/register", { user: OTHER, json: { role: "student" } }); ok("second student registers", r.status < 300, r.raw);
 r = await call("GET", "/api/auth/me", { user: ADMIN }); ok("admin auto-provisioned from ADMIN_EMAIL", r.status === 200 && r.data.role === "admin", r.raw);
 r = await call("POST", "/api/auth/register", { user: uid("x@example.test"), json: { role: "admin" } }); ok("nobody can register as admin", r.status === 400, r.raw);
@@ -124,7 +125,7 @@ r = await call("PATCH", `/api/businesses/${businessId}`, { user: STUDENT, json: 
 r = await call("POST", `/api/admin/businesses/${businessId}/media-review`, { user: ADMIN, json: { action: "approve" } }); ok("logo re-added after review", r.data.logoUrl === logoUrl, r.raw);
 
 console.log("Business openings");
-r = await call("PATCH", "/api/auth/profile", { user: OTHER, json: { age: 14, homeAddress: "456 Example Ct, Farmers Branch", guardianName: "Riley Parent", guardianEmail: "riley.parent@example.test" } }); ok("applicant profile saved", r.status < 300, r.raw);
+r = await call("PATCH", "/api/auth/profile", { user: OTHER, json: { age: 14, homeAddress: "456 Example Ct, Farmers Branch", guardianName: "Riley Parent", guardianEmail: "riley.parent@example.test", acceptTerms: true } }); ok("applicant profile saved", r.status < 300, r.raw);
 const opening = { title: "Weekend bin helper", category: "Bin cleaning", description: "Help wash bins on Saturday mornings.", timing: "Saturdays 9am-noon", payText: "$12/hour" };
 r = await call("POST", `/api/businesses/${businessId}/openings`, { user: OTHER, json: opening }); ok("non-owner can't post an opening", r.status === 404, String(r.status));
 r = await call("POST", `/api/businesses/${businessId}/openings`, { json: opening }); ok("signed-out can't post", r.status === 401);
@@ -136,6 +137,12 @@ r = await call("GET", "/api/jobs/public");
 const pub = r.data.jobs.find((j) => j.id === openingId);
 ok("opening public with business name, no street", pub && pub.businessName === biz.name && pub.residentStreetName === null, JSON.stringify(pub));
 r = await call("POST", `/api/jobs/${openingId}/applications`, { user: STUDENT, json: { message: "I own it", hasOtherJob: false, availability: "Weekends" } }); ok("owner can't apply to own opening", r.status === 403, r.raw);
+{
+  const YOUNG = uid("young.student@example.test");
+  await call("POST", "/api/auth/register", { user: YOUNG, json: { role: "student" } });
+  r = await call("PATCH", "/api/auth/profile", { user: YOUNG, json: { age: 13, homeAddress: "12 Example Ct, Farmers Branch", guardianName: "Young Parent", guardianEmail: "young.parent@example.test", acceptTerms: true } }); ok("13-year-old profile saved", r.status < 300, r.raw);
+  r = await call("POST", `/api/jobs/${openingId}/applications`, { user: YOUNG, json: { message: "I can help wash bins.", hasOtherJob: false, availability: "Saturdays" } }); ok("13-year-old can't apply to a business opening (Texas minimum age 14)", r.status === 403 && /14/.test(r.data.error), r.raw);
+}
 r = await call("POST", `/api/jobs/${openingId}/applications`, { user: OTHER, json: { message: "I mow lawns." } }); ok("availability + other-job answer required", r.status === 400);
 r = await call("POST", `/api/jobs/${openingId}/applications`, { user: OTHER, json: { message: "I mow lawns.", hasOtherJob: true, availability: "Sat mornings" } }); ok("other-job details required when yes", r.status === 400);
 r = await call("POST", `/api/jobs/${openingId}/applications`, { user: OTHER, json: { message: "I mow lawns and like cleaning.", hasOtherJob: true, otherJobDetails: "Tutoring, Tue/Thu 5-6pm", availability: "Saturday mornings" } });
@@ -175,7 +182,7 @@ r = await call("GET", `/api/messages/${thread.id}`, { user: GUARD2 }); ok("appli
 console.log("Resident jobs still work");
 const RES = uid("nina.neighbor@example.test");
 r = await call("POST", "/api/auth/register", { user: RES, json: { role: "resident" } }); ok("resident registers", r.status < 300, r.raw);
-r = await call("PATCH", "/api/auth/profile", { user: RES, json: { homeAddress: "789 Mercer Pkwy, Farmers Branch" } }); ok("resident profile", r.status < 300, r.raw);
+r = await call("PATCH", "/api/auth/profile", { user: RES, json: { homeAddress: "789 Mercer Pkwy, Farmers Branch", acceptTerms: true } }); ok("resident profile", r.status < 300, r.raw);
 r = await call("POST", "/api/jobs", { user: RES, json: { title: "Rake leaves", category: "Lawn care", description: "Front and back yard leaves.", timing: "Sunday", payText: "$30" } }); ok("resident posts job", r.status === 201 && r.data.businessId === null, r.raw);
 const resJob = r.data.id;
 r = await call("POST", `/api/admin/jobs/${resJob}/review`, { user: ADMIN, json: { action: "approve" } }); ok("admin approves resident job", r.status < 300, r.raw);
@@ -191,6 +198,7 @@ console.log("Database search with paging");
 r = await call("POST", "/api/jobs", { user: RES, json: { title: "Rake front yard", category: "Lawn care", description: "Rake and bag the front yard leaves.", timing: "Saturday", payText: "$25" } });
 await call("POST", `/api/admin/jobs/${r.data.id}/review`, { user: ADMIN, json: { action: "approve" } });
 r = await call("GET", "/api/listings/search"); ok("search returns services and jobs", r.status === 200 && r.data.items.some((i) => i.kind === "offering") && r.data.items.some((i) => i.kind === "job"), r.raw.slice(0, 300));
+ok("real listings aren't labeled as samples", r.data.items.every((i) => i.isDemo === false), r.raw.slice(0, 300));
 const allTotal = r.data.total;
 r = await call("GET", "/api/listings/search?q=bins"); ok("word search finds the bin business (stemmed)", r.data.items.some((i) => i.id === businessId), r.raw.slice(0, 300));
 r = await call("GET", "/api/listings/search?q=rak"); ok("prefix search finds 'Rake front yard'", r.data.items.some((i) => i.title === "Rake front yard") && r.data.items.every((i) => i.kind === "job"), r.raw.slice(0, 300));
@@ -212,6 +220,7 @@ r = await call("GET", "/api/listings/search?pageSize=48"); const realTotal = r.d
 r = await call("POST", "/api/admin/demo-data", { user: ADMIN }); ok("admin adds demo data", r.status === 200 && r.data.loaded && r.data.logins.length === 3 && r.data.logins[0].code === "424242", r.raw);
 r = await call("POST", "/api/admin/demo-data", { user: ADMIN }); ok("can't add twice", r.status === 409);
 r = await call("GET", "/api/listings/search?pageSize=12"); ok("Explore now has demo listings (12 live services + open jobs/opening)", r.data.total === realTotal + 12 + 6 + 1 && r.data.totalPages >= 2, `${r.data.total} vs ${realTotal}`);
+{ const all = await call("GET", "/api/listings/search?pageSize=48"); ok("demo listings carry the Sample label, real ones don't", all.data.items.filter((x) => x.isDemo).length >= 12 && all.data.items.some((x) => !x.isDemo), all.raw.slice(0, 200)); }
 r = await call("GET", "/api/listings/search?q=dog&type=job"); ok("search finds demo dog-walking job", r.data.items.some((i) => i.title === "Walk my golden retriever"), r.raw.slice(0, 200));
 r = await call("GET", "/api/auth/me", { user: DEMO_SAM }); ok("demo student login works", r.status === 200 && r.data.role === "student" && r.data.profileComplete, r.raw);
 r = await call("GET", "/api/businesses/mine", { user: DEMO_SAM }); ok("demo student sees their businesses", r.data.businesses.length === 2 && r.data.businesses.every((b) => b.status === "live"), r.raw.slice(0, 200));

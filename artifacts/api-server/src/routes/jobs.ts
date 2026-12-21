@@ -302,6 +302,11 @@ router.post(
             .where(eq(businessesTable.id, job.businessId))
             .limit(1);
           if (!business || business.status !== "live") return { kind: "unavailable" as const };
+          // An opening is a recurring role at a business, which Texas treats as
+          // employment: the minimum age is 14 (Texas Labor Code Sec. 51.011).
+          // 13-year-olds can still offer their own services and take one-off
+          // neighbor jobs with their guardian's approval.
+          if (profile.age < 14) return { kind: "too_young" as const };
           businessName = business.name;
         }
 
@@ -385,6 +390,10 @@ router.post(
         return { kind: "created" as const, job, application, businessName };
       });
 
+      if (result.kind === "too_young") {
+        res.status(403).json({ error: "Openings at student businesses are for students 14 and older. You can still offer your own services and apply for neighbors' one-time jobs." });
+        return;
+      }
       if (result.kind === "unavailable") {
         res.status(404).json({ error: "This job is not accepting applications." });
         return;

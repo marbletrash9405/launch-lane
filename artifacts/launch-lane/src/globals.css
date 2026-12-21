@@ -4,6 +4,8 @@
   --mint: #bde5d6;
   --mint-soft: #e3f1ea;
   --gold: #e2a93b;
+  --gold-text: #86580a;  /* gold for small text on light backgrounds (meets 4.5:1 contrast) */
+  --gold-light: #efc46b; /* gold for small text on dark teal */
   --cream: #faf5e9;
   --sand: #f2ead8;
   --brown: #7a5230;
@@ -41,8 +43,9 @@ p { margin: 0; }
 .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
 .eyebrow {
   font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--gold); font-weight: 500;
+  color: var(--gold-text); font-weight: 500;
 }
+.page-head .eyebrow, .cta .eyebrow, .hero .eyebrow, .site-footer .eyebrow, .quote-band .eyebrow { color: var(--gold-light); opacity: 1; }
 .section { padding: 80px 0; }
 .section-head { max-width: 640px; margin-bottom: 40px; }
 .section-head h2 { font-size: clamp(2rem, 4vw, 2.75rem); margin: 8px 0 12px; }
@@ -201,6 +204,11 @@ p { margin: 0; }
 }
 .pill-offer { background: var(--mint-soft); color: var(--teal); }
 .pill-job { background: var(--blue-soft); color: var(--blue); }
+.pill-sample { background: #fff4dc; color: #6b4a12; border: 1px dashed #b8862b; }
+/* Visible keyboard focus everywhere (accessibility). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.consent-check { display: flex; gap: 10px; align-items: flex-start; font-size: .95rem; line-height: 1.45; }
+.consent-check input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--teal); }
 .listing h3 { font-size: 1.3rem; font-weight: 400; }
 .listing .desc { color: var(--muted); }
 .listing .cat { font-size: .85rem; color: var(--brown); }
@@ -612,6 +620,16 @@ p { margin: 0; }
 .legal-content h2 { margin-top: 12px; color: var(--teal); font-size: 1.45rem; }
 .legal-content p { color: var(--muted); }
 .legal-content a { color: var(--teal); font-weight: 600; }
+.legal-content ul { color: var(--muted); padding-left: 1.2em; display: grid; gap: 8px; margin: 0; }
+.table-scroll { overflow-x: auto; }
+.table-scroll:focus-visible { outline: 3px solid var(--gold); }
+.legal-table { width: 100%; border-collapse: collapse; font-size: .92rem; color: var(--ink); }
+.legal-table th, .legal-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.legal-table th { background: var(--mint-soft); color: var(--teal); font-weight: 600; }
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 1000; background: var(--teal); color: var(--white); padding: 10px 16px; border-radius: 10px; font-weight: 600; }
+.skip-link:focus { top: 12px; }
+main:focus { outline: none; }
+.footer-about { margin-top: 10px; font-size: .9rem; }
 .signup-legal { line-height: 1.5; font-size: .84rem; }
 .signup-legal a { color: var(--teal); font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }

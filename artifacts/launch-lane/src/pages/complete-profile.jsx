@@ -1,6 +1,6 @@
 import { useAuth } from "@clerk/react";
 import { useEffect, useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { SIGNUP_ROLE_KEY } from "@/components/AuthPanel";
 
 function responseError(data, fallback) {
@@ -15,6 +15,7 @@ export default function CompleteProfilePage() {
   const [homeAddress, setHomeAddress] = useState("");
   const [guardianName, setGuardianName] = useState("");
   const [guardianEmail, setGuardianEmail] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -77,8 +78,8 @@ export default function CompleteProfilePage() {
     setSaving(true);
     setError("");
     const profile = account?.role === "student"
-      ? { age: Number(age), homeAddress, guardianName, guardianEmail }
-      : { homeAddress };
+      ? { age: Number(age), homeAddress, guardianName, guardianEmail, acceptTerms: agreed }
+      : { homeAddress, acceptTerms: agreed };
     try {
       const response = await fetch("/api/auth/profile", {
         method: "PATCH",
@@ -109,7 +110,7 @@ export default function CompleteProfilePage() {
       <div className="wrap">
         <div className="login-card profile-card">
           <h1>Complete your {account.role} profile</h1>
-          <p className="login-note">Your address and account details stay private.</p>
+          <p className="login-note">Your address and account details stay private. We use your address only to confirm you live in Mercer Crossing.</p>
           <form className="form profile-form" onSubmit={saveProfile}>
             {account.role === "student" && (
               <>
@@ -173,8 +174,22 @@ export default function CompleteProfilePage() {
                 />
               </label>
             )}
+            <label className="consent-check">
+              <input
+                type="checkbox"
+                required
+                checked={agreed}
+                onChange={(event) => setAgreed(event.target.checked)}
+                data-testid="checkbox-accept-terms"
+              />
+              <span>
+                {account.role === "student"
+                  ? <>I agree to the <Link href="/terms">Terms of Use</Link> and <Link href="/privacy">Privacy Policy</Link>, and my parent or guardian knows I&apos;m signing up. They&apos;ll get an email to approve anything I list or apply for.</>
+                  : <>I agree to the <Link href="/terms">Terms of Use</Link> and <Link href="/privacy">Privacy Policy</Link>, and I&apos;m 18 or older.</>}
+              </span>
+            </label>
             {error && <p className="form-error" role="alert">{error}</p>}
-            <button className="btn btn-teal" type="submit" disabled={saving}>
+            <button className="btn btn-teal" type="submit" disabled={saving || !agreed}>
               {saving ? "Saving…" : "Save profile"}
             </button>
           </form>

@@ -132,7 +132,7 @@ export default function Home() {
               <IconRing><ShieldCheckIcon /></IconRing>
               <div>
                 <h3>Only {site.community}</h3>
-                <p>We check that every address falls within {site.community}.</p>
+                <p>We review every account&apos;s address to make sure it&apos;s in {site.community}.</p>
               </div>
             </div>
             <div className="feature feature-row" style={{ background: "var(--white)" }}>

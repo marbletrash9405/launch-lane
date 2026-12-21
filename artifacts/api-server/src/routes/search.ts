@@ -41,6 +41,7 @@ type Row = {
   business_name: string | null;
   photo_paths: string[] | null;
   logo_path: string | null;
+  is_demo: boolean;
   created_at: Date;
   rank: number;
   total: number;
@@ -80,7 +81,7 @@ router.get("/listings/search", async (req, res) => {
     SELECT 'offering' AS kind, b.id, b.name AS title, b.category::text AS category, b.description,
       b.pricing_text AS price_text, NULL::text AS timing, u.name AS student_name,
       NULL::text AS street_name, NULL::text AS home_address, NULL::uuid AS business_id,
-      NULL::text AS business_name, b.photo_paths, b.logo_path, b.created_at, ${businessRank}::float8 AS rank
+      NULL::text AS business_name, b.photo_paths, b.logo_path, u.is_demo, b.created_at, ${businessRank}::float8 AS rank
     FROM businesses b JOIN users u ON u.id = b.owner_id
     WHERE b.status = 'live' ${categoryBusiness} AND ${businessMatch}`;
   // Same visibility as /jobs/public: open, no applicant waiting on a guardian,
@@ -89,10 +90,12 @@ router.get("/listings/search", async (req, res) => {
     SELECT 'job' AS kind, j.id, j.title, j.category::text AS category, j.description,
       j.pay_text AS price_text, j.timing, NULL::text AS student_name,
       rp.street_name, rp.home_address, j.business_id, bb.name AS business_name,
-      NULL::text[] AS photo_paths, NULL::text AS logo_path, j.created_at, ${jobRank}::float8 AS rank
+      NULL::text[] AS photo_paths, NULL::text AS logo_path,
+      coalesce(ju.is_demo, false) AS is_demo, j.created_at, ${jobRank}::float8 AS rank
     FROM jobs j
     LEFT JOIN resident_profiles rp ON rp.user_id = j.resident_id
     LEFT JOIN businesses bb ON bb.id = j.business_id
+    LEFT JOIN users ju ON ju.id = j.resident_id
     WHERE j.status = 'open' ${categoryJob} AND ${jobMatch}
       AND (CASE WHEN j.business_id IS NULL THEN rp.user_id IS NOT NULL ELSE bb.status = 'live' END)
       AND NOT EXISTS (
@@ -144,6 +147,7 @@ router.get("/listings/search", async (req, res) => {
           businessName: row.business_name,
           photoUrls: (row.photo_paths ?? []).map(photoUrl),
           logoUrl: row.logo_path ? photoUrl(row.logo_path) : null,
+          isDemo: Boolean(row.is_demo),
           createdAt: new Date(row.created_at).toISOString(),
         })),
         total,

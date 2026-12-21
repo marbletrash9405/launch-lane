@@ -131,8 +131,27 @@ router.patch("/auth/profile", requireSignedIn, async (req, res) => {
       return;
     }
 
+    // The profile form has an "I agree to the Terms and Privacy Policy" box.
+    // It must be ticked the first time; we record when, as proof of consent.
+    const { acceptTerms, ...profileBody } = (req.body ?? {}) as Record<string, unknown>;
+    const [termsRow] = await db
+      .select({ termsAcceptedAt: usersTable.termsAcceptedAt })
+      .from(usersTable)
+      .where(eq(usersTable.id, user.id))
+      .limit(1);
+    const needsTerms = !termsRow?.termsAcceptedAt;
+    if (needsTerms && acceptTerms !== true && (user.role === "student" || user.role === "resident")) {
+      res.status(400).json({ error: "Please agree to the Terms of Use and Privacy Policy to finish your profile." });
+      return;
+    }
+    const markTermsAccepted = async () => {
+      if (needsTerms && acceptTerms === true) {
+        await db.update(usersTable).set({ termsAcceptedAt: new Date() }).where(eq(usersTable.id, user.id));
+      }
+    };
+
     if (user.role === "student") {
-      const parsed = StudentProfileInput.safeParse(req.body);
+      const parsed = StudentProfileInput.safeParse(profileBody);
       if (!parsed.success) {
         res.status(400).json({ error: "Enter an age from 13 to 18 and all required student profile details." });
         return;
@@ -152,7 +171,7 @@ router.patch("/auth/profile", requireSignedIn, async (req, res) => {
           },
         });
     } else if (user.role === "resident") {
-      const parsed = ResidentProfileInput.safeParse(req.body);
+      const parsed = ResidentProfileInput.safeParse(profileBody);
       if (!parsed.success) {
         res.status(400).json({ error: "Enter your home address to finish your profile." });
         return;
@@ -175,6 +194,7 @@ router.patch("/auth/profile", requireSignedIn, async (req, res) => {
       res.status(403).json({ error: "Parent / Guardian accounts do not have a profile to complete." });
       return;
     }
+    await markTermsAccepted();
 
     res.json(await accountResponse(user, identity));
   } catch (error) {

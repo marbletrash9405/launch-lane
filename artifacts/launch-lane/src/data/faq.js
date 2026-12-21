@@ -19,7 +19,7 @@ export const faqGroups = [
       },
       {
         q: "How do neighbors choose a student?",
-        a: "Neighbors can compare listings and applications, look at relevant experience, and read ratings and reviews when available. When you apply, mention work you've done that relates to the job. For example, if you regularly mow your family's lawn, say so when applying for a lawn care job.",
+        a: "Neighbors can compare listings and applications and look at relevant experience. When you apply, mention work you've done that relates to the job. For example, if you regularly mow your family's lawn, say so when applying for a lawn care job.",
       },
     ],
   },
@@ -29,6 +29,14 @@ export const faqGroups = [
       {
         q: "How much will I get paid, and how does payment work?",
         a: "You and your neighbor negotiate the price or hourly rate, how you'll be paid, and when payment is due. Agree on those details before work starts. Your neighbor pays you directly, and you keep 100% of what you earn.",
+      },
+      {
+        q: "Does Launch Lane charge anything? What about refunds?",
+        a: "Launch Lane is free for everyone and never handles money, so there is nothing for us to charge or refund. Payment goes directly from the neighbor to the student. If a job doesn't go as planned, the student, their guardian, and the neighbor sort out any refund together. If you need help or want to report a problem, email us.",
+      },
+      {
+        q: "Can 13-year-olds apply for openings at student businesses?",
+        a: "Openings are ongoing roles, which Texas treats as employment, so they're for students 14 and older. Students who are 13 can still offer their own services and apply for one-time jobs posted by neighbors, with their guardian's approval.",
       },
       {
         q: "What about insurance or liability?",
@@ -44,7 +52,7 @@ export const faqGroups = [
     items: [
       {
         q: "Who can see my personal information?",
-        a: "Neighbors can see the information you choose to include in your public listing, such as the services you offer and your relevant experience. Your phone number and home address stay off public listings.",
+        a: "Neighbors can see the information you choose to include in your public listing, such as the services you offer and your relevant experience. Launch Lane doesn't ask for your phone number, and your home address never appears on public listings.",
       },
       {
         q: "How does Launch Lane help keep students safe?",

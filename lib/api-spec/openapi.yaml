@@ -1405,9 +1405,12 @@ components:
             type: string
         logoUrl:
           type: [string, "null"]
+        isDemo:
+          type: boolean
+          description: True for sample listings added from /admin; shown with a "Sample" label.
         createdAt:
           type: string
-      required: [kind, id, title, category, description, priceText, timing, studentName, streetName, businessId, businessName, photoUrls, logoUrl, createdAt]
+      required: [kind, id, title, category, description, priceText, timing, studentName, streetName, businessId, businessName, photoUrls, logoUrl, isDemo, createdAt]
     ListingSearchResult:
       type: object
       properties:

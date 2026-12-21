@@ -187,6 +187,8 @@ export interface ListingSearchItem {
   photoUrls: string[];
   /** @nullable */
   logoUrl: string | null;
+  /** True for sample listings added from /admin; shown with a "Sample" label. */
+  isDemo: boolean;
   createdAt: string;
 }
 

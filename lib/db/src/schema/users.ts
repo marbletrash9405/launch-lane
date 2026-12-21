@@ -22,6 +22,9 @@ export const usersTable = pgTable(
     // Sample accounts added from /admin for reviewers; "Remove demo data"
     // deletes them and everything they own (businesses, jobs, chats...).
     isDemo: boolean("is_demo").notNull().default(false),
+    // When the person ticked "I agree to the Terms of Use and Privacy Policy"
+    // while completing their profile (null for accounts made before that box).
+    termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

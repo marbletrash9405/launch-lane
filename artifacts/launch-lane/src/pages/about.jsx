@@ -3,8 +3,8 @@ import { site } from "@/lib/site";
 
 export const metadata = { title: "About us" };
 
-// TODO: Replace the photo placeholder in "How it started" with a real image: add it to /public
-// (e.g. /public/story.jpg) and swap the <div className="placeholder"> for <img src="/story.jpg" alt="..." />.
+// To add a photo to "How it started": put your own photo in /public (e.g. /public/story.jpg)
+// and add <img src="/story.jpg" alt="Describe the photo" /> next to the text. Use only photos you took.
 
 export default function AboutPage() {
   return (
@@ -37,8 +37,8 @@ export default function AboutPage() {
 
       {/* How it started */}
       <section className="section bg-cream">
-        <div className="wrap split">
-          <div>
+        <div className="wrap">
+          <div style={{ maxWidth: 760 }}>
             <div className="section-head" style={{ marginBottom: 20 }}>
               <p className="eyebrow">How it started</p>
               <h2>A summer business revealed the gap</h2>
@@ -58,9 +58,6 @@ export default function AboutPage() {
                 {site.name} to give students and neighbors one place to find each other.
               </p>
             </div>
-          </div>
-          <div className="placeholder" style={{ minHeight: 320 }}>
-            [Photo placeholder]<br />e.g. you with your bin-cleaning setup
           </div>
         </div>
       </section>

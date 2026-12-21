@@ -8,6 +8,11 @@ export default function ListingCard({ listing }) {
       <span className={`pill ${isOffer ? "pill-offer" : "pill-job"}`}>
         {isOffer ? "Student service" : listing.businessName ? "Opening" : "Job"}
       </span>
+      {listing.isDemo && (
+        <span className="pill pill-sample" title="Sample listing added to show how Launch Lane works. Not a real student or neighbor." data-testid={`pill-sample-${listing.id}`}>
+          Sample listing
+        </span>
+      )}
       <div className={listing.logoUrl ? "listing-title-with-logo" : undefined}>
         {listing.logoUrl && <img className="listing-logo" src={listing.logoUrl} alt={`${listing.title} logo`} loading="lazy" data-testid={`img-listing-logo-${listing.id}`} />}
         <div>
@@ -21,7 +26,7 @@ export default function ListingCard({ listing }) {
 
       {listing.photoUrls?.length > 0 && (
         <div className="public-listing-photos" data-testid={`photos-listing-${listing.id}`}>
-          {listing.photoUrls.slice(0, 3).map((url, index) => <img key={`${url}-${index}`} src={url} alt="" loading="lazy" data-testid={`img-listing-${listing.id}-${index}`} />)}
+          {listing.photoUrls.slice(0, 3).map((url, index) => <img key={`${url}-${index}`} src={url} alt={`Photo ${index + 1} of ${listing.title}`} loading="lazy" data-testid={`img-listing-${listing.id}-${index}`} />)}
         </div>
       )}
 

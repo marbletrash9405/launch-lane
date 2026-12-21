@@ -12,6 +12,10 @@ export default function Footer() {
               <strong>{site.name}</strong>
             </div>
             <p style={{ maxWidth: 360 }}>{site.tagline}</p>
+            <p className="footer-about" style={{ maxWidth: 360 }}>
+              A free, not-for-profit community project based in {site.location}. Email{" "}
+              <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+            </p>
           </div>
           <nav aria-label="Footer">
             {[...nav, navCta].map((item) => (
@@ -20,6 +24,8 @@ export default function Footer() {
             <a href={`mailto:${site.contactEmail}`}>Contact</a>
             <Link href="/terms">Terms</Link>
             <Link href="/privacy">Privacy</Link>
+            <Link href="/cookies">Cookies</Link>
+            <Link href="/accessibility">Accessibility</Link>
           </nav>
         </div>
         <p className="footer-small">

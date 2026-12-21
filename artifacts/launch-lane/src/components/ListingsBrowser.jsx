@@ -133,6 +133,7 @@ export default function ListingsBrowser() {
         {result && result.total > PAGE_SIZE ? ` · page ${result.page} of ${totalPages}` : ""}
       </p>
 
+      <h2 className="sr-only">Listings</h2>
       {query.isError ? (
         <div className="empty" role="alert" data-testid="error-explore-listings">
           We couldn&apos;t load listings. <button type="button" className="text-button" onClick={() => query.refetch()} data-testid="button-retry-explore-listings">Try again</button>
