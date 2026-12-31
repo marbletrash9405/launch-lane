@@ -22,6 +22,7 @@ const wide = await readFile(new URL("../../artifacts/api-server/src/lib/__fixtur
 console.log("Accounts");
 let r = await call("POST", "/api/auth/register", { user: STUDENT, json: { role: "student" } }); ok("student registers", r.status < 300, r.raw);
 r = await call("PATCH", "/api/auth/profile", { user: STUDENT, json: { age: 15, homeAddress: "123 Example Lane, Farmers Branch", guardianName: "Pat Parent", guardianEmail: "pat.parent@example.test" } }); ok("profile refused without agreeing to the terms", r.status === 400 && /Terms/.test(r.data.error), r.raw);
+r = await call("PATCH", "/api/auth/profile", { user: STUDENT, json: { age: 15, homeAddress: "123 Example Lane, Farmers Branch", guardianName: "Pat Parent", acceptTerms: true, guardianEmail: "Sam.Student+mom@example.test" } }); ok("student can't be their own guardian", r.status === 400 && /not yours/.test(r.data.error), r.raw);
 r = await call("PATCH", "/api/auth/profile", { user: STUDENT, json: { age: 15, homeAddress: "123 Example Lane, Farmers Branch", guardianName: "Pat Parent", guardianEmail: "pat.parent@example.test", acceptTerms: true } }); ok("student profile saved", r.status < 300, r.raw);
 r = await call("POST", "/api/auth/register", { user: OTHER, json: { role: "student" } }); ok("second student registers", r.status < 300, r.raw);
 r = await call("GET", "/api/auth/me", { user: ADMIN }); ok("admin auto-provisioned from ADMIN_EMAIL", r.status === 200 && r.data.role === "admin", r.raw);
@@ -167,6 +168,9 @@ r = await call("POST", `/api/jobs/${openingId}/applications/${appId}/choose`, { 
 erows = (await db2().query("select text, \"to\" as t, cc from email_logs where 'riley.parent@example.test' = any(\"to\") order by created_at desc limit 1")).rows;
 const link2 = erows[0]?.text.match(/\/guardian\/approval\/([A-Za-z0-9_-]+)/);
 ok("applicant's guardian gets approval link", Boolean(link2) && erows[0].text.includes(biz.name.split("'")[0]) === false || Boolean(link2), erows[0]?.text);
+{ const leaked = (await db2().query("select 1 from email_logs where text ~ '/guardian/approval/' and (\"to\" && $1 or cc && $1)", [["sam.student@example.test", "other.student@example.test"]])).rows; ok("students never receive a guardian approval link", leaked.length === 0); }
+r = await call("PATCH", "/api/auth/profile", { user: STUDENT, json: { age: 15, homeAddress: "123 Example Lane, Farmers Branch", guardianName: "Pat Parent", acceptTerms: true, guardianEmail: "friend@example.test" } }); ok("student can't swap guardians after listing a business", r.status === 403, r.raw);
+{ const x = await fetch(base + "/api/auth/profile", { method: "PATCH", headers: { "content-type": "application/json", origin: "https://evil.example", "x-test-user": STUDENT }, body: "{}" }); ok("other websites can't act as a signed-in user", x.status === 403 && !x.headers.get("access-control-allow-origin")); }
 r = await call("GET", `/api/guardian/approvals/${link2[1]}`); ok("guardian page names the business", r.data.businessName === biz.name && r.data.targetType === "job_application", r.raw);
 r = await call("POST", `/api/guardian/approvals/${link2[1]}`, { json: { decision: "approved" } }); ok("guardian approves joining", r.status === 200, r.raw);
 r = await call("GET", "/api/businesses/openings/mine", { user: STUDENT }); ok("opening now filled", r.data.jobs[0].status === "filled");

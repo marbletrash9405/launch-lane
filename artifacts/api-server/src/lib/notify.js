@@ -46,7 +46,8 @@ async function recordEmail(entry) {
         to: entry.to,
         cc: entry.cc,
         subject: entry.subject,
-        text: entry.text,
+        // Once really sent, only the guardian should hold the approval link.
+        text: entry.status === "sent" ? logText : entry.text,
         status: entry.status,
         detail: entry.detail,
       });

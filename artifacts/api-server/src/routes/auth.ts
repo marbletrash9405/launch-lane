@@ -12,6 +12,8 @@ import {
   residentProfilesTable,
   studentProfilesTable,
   usersTable,
+  businessesTable,
+  jobApplicationsTable,
   type User,
 } from "@workspace/db";
 import {
@@ -22,8 +24,18 @@ import {
   resolveUserRole,
 } from "../lib/authorization";
 import { deriveResidentStreetName } from "../lib/resident-street";
+import { inboxKey } from "../lib/guardian-email";
+import { createRateLimiter } from "../lib/rate-limit";
+// @ts-ignore - this module preserves the JavaScript email delivery helper.
+import { sendNotification } from "../lib/notify.js";
 
 const router = Router();
+const profileLimiter = createRateLimiter({
+  name: "profile",
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  message: "Too many profile changes. Please wait a few minutes and try again.",
+});
 
 async function accountResponse(user: User, identity: ReturnType<typeof getIdentity>) {
   const resolvedUser = await resolveUserRole(user, identity);
@@ -116,7 +128,7 @@ router.get("/auth/me", requireSignedIn, async (req, res) => {
   }
 });
 
-router.patch("/auth/profile", requireSignedIn, async (req, res) => {
+router.patch("/auth/profile", profileLimiter, requireSignedIn, async (req, res) => {
   const identity = getIdentity(res);
   try {
     const existingUser = await findUser(identity.authId);
@@ -156,6 +168,40 @@ router.patch("/auth/profile", requireSignedIn, async (req, res) => {
         res.status(400).json({ error: "Enter an age from 13 to 18 and all required student profile details." });
         return;
       }
+      // The guardian's approval only means something if it isn't the student.
+      const guardianEmail = parsed.data.guardianEmail.trim().toLowerCase();
+      if (inboxKey(guardianEmail) === inboxKey(identity.email)) {
+        res.status(400).json({ error: "Enter your parent or guardian's own email, not yours. They approve what you list or apply for." });
+        return;
+      }
+      const [guardianAccount] = await db
+        .select({ role: usersTable.role })
+        .from(usersTable)
+        .where(eq(usersTable.email, guardianEmail))
+        .limit(1);
+      if (guardianAccount?.role === "student") {
+        res.status(400).json({ error: "That email belongs to a student account. Enter your parent or guardian's email." });
+        return;
+      }
+
+      const [previous] = await db
+        .select()
+        .from(studentProfilesTable)
+        .where(eq(studentProfilesTable.userId, user.id))
+        .limit(1);
+      if (previous && previous.guardianEmail !== guardianEmail) {
+        // Typos can be fixed before anything is submitted. After that a student
+        // can't swap in someone else to approve for them.
+        const [business] = await db.select({ id: businessesTable.id }).from(businessesTable)
+          .where(eq(businessesTable.ownerId, user.id)).limit(1);
+        const [application] = await db.select({ id: jobApplicationsTable.id }).from(jobApplicationsTable)
+          .where(eq(jobApplicationsTable.studentId, user.id)).limit(1);
+        if (business || application) {
+          res.status(403).json({ error: "For safety, your guardian's email can't be changed here. Ask your parent or guardian to email contact@launch-laneco.com." });
+          return;
+        }
+      }
+
       await db
         .insert(studentProfilesTable)
         .values({
@@ -170,6 +216,18 @@ router.patch("/auth/profile", requireSignedIn, async (req, res) => {
             guardianEmail: parsed.data.guardianEmail.toLowerCase(),
           },
         });
+      if (previous && (previous.age !== parsed.data.age || previous.homeAddress !== parsed.data.homeAddress)) {
+        await sendNotification({
+          subject: `Student profile changed: ${user.name}`,
+          intro: "A student changed their age or address. Check that it looks right.",
+          rows: [
+            ["Student", `${user.name} (${identity.email})`],
+            ["Age", `${previous.age} → ${parsed.data.age}`],
+            ["Address", `${previous.homeAddress} → ${parsed.data.homeAddress}`],
+            ["Guardian", `${parsed.data.guardianName} (${guardianEmail})`],
+          ],
+        });
+      }
     } else if (user.role === "resident") {
       const parsed = ResidentProfileInput.safeParse(profileBody);
       if (!parsed.success) {

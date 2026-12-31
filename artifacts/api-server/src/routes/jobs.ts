@@ -750,8 +750,8 @@ router.post(
         forwardedProtocol: req.get("x-forwarded-proto"),
       })}/guardian/approval/${token}`;
       await sendEmail({
+        // Never copy the student: whoever has this link can approve.
         to: [result.student.guardianEmail],
-        cc: [result.student.email],
         subject: `Please approve ${firstName(result.student.name)} taking a Launch Lane job`,
         text: [
           `Hello ${result.student.guardianName},`,
@@ -763,8 +763,13 @@ router.post(
           "",
           approvalUrl,
           "",
-          "This link expires in seven days.",
+          "This link expires in seven days. Please don't forward it: anyone who has it can approve.",
         ].join("\n"),
+      });
+      await sendEmail({
+        to: [result.student.email],
+        subject: `You were chosen: ${result.job.title}`,
+        text: `Good news! You were chosen for ${result.job.title}. We emailed your parent or guardian to approve it. Nothing is final until they do.`,
       });
       const response = await getResidentJob(result.job.id);
       res.json(ChooseJobApplicantResponse.parse(response));

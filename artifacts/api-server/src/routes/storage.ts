@@ -24,8 +24,15 @@ import {
   requireSignedIn,
   resolveUserRole,
 } from '../lib/authorization';
+import { createRateLimiter } from '../lib/rate-limit';
 
 const router: IRouter = Router();
+const uploadLimiter = createRateLimiter({
+  name: 'upload',
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  message: 'Too many uploads. Please wait a few minutes and try again.',
+});
 const PHOTO_ID = /^[0-9a-f-]{36}$/i;
 
 /**
@@ -71,6 +78,7 @@ router.post(
  */
 router.put(
   '/storage/uploads/:photoId',
+  uploadLimiter,
   requireSignedIn,
   requireAccount,
   requireRole('student'),

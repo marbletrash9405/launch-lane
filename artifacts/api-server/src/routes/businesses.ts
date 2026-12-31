@@ -42,6 +42,8 @@ import { getPublicOrigin as buildPublicOrigin } from "../lib/public-origin";
 // @ts-ignore - this module preserves the original JavaScript email delivery helper.
 import { getEmailLog, sendEmail, sendNotification } from "../lib/notify.js";
 
+import { createRateLimiter } from "../lib/rate-limit";
+
 const router = Router();
 const studentAccess = [requireSignedIn, requireAccount, requireRole("student")];
 const adminAccess = [requireSignedIn, requireAccount, requireRole("admin")];
@@ -230,7 +232,14 @@ router.get("/businesses/mine", ...studentAccess, async (req, res) => {
   }
 });
 
-router.post("/businesses", ...studentAccess, async (req, res) => {
+const businessLimiter = createRateLimiter({
+  name: "business",
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  message: "Too many new businesses. Please wait an hour and try again.",
+});
+
+router.post("/businesses", businessLimiter, ...studentAccess, async (req, res) => {
   const account = getAccount(res);
   const parsed = CreateBusinessBody.safeParse(req.body);
   if (!parsed.success) {
@@ -380,6 +389,21 @@ router.patch("/businesses/:businessId", ...studentAccess, async (req, res) => {
         .returning();
       return row;
     });
+    if (
+      updated.status === "live" &&
+      (updated.description !== business.description || updated.pricingText !== business.pricingText)
+    ) {
+      await sendNotification({
+        subject: `Live listing edited: ${updated.name}`,
+        intro: "A student edited the text of a live listing. The change is already public; pause the listing on /admin if it isn't okay.",
+        replyTo: account.user.email,
+        rows: [
+          ["Owner", `${account.user.name} (${account.user.email})`],
+          ["Description", updated.description],
+          ["Pricing", updated.pricingText],
+        ],
+      });
+    }
     const newlyPendingMedia =
       updated.pendingMedia &&
       JSON.stringify(updated.pendingMedia) !== JSON.stringify(business.pendingMedia);

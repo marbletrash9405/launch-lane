@@ -51,7 +51,30 @@ await writeFile(
   JSON.stringify({ runtime: "nodejs22.x", handler: "index.mjs", launcherType: "Nodejs", shouldAddHelpers: false }, null, 2),
 );
 
-// 4. Routing
+// 4. Routing and security headers. The publishable key contains Clerk's host.
+const clerkHost = Buffer.from(publishableKey.split("_")[2] ?? "", "base64").toString().replace(/\$$/, "");
+if (!/^[a-z0-9.-]+$/i.test(clerkHost)) throw new Error("The Clerk publishable key is not valid.");
+const securityHeaders = {
+  "content-security-policy": [
+    "default-src 'self'",
+    `script-src 'self' https://${clerkHost} https://challenges.cloudflare.com`,
+    `connect-src 'self' https://${clerkHost}`,
+    "img-src 'self' data: blob: https://img.clerk.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
+    "worker-src 'self' blob:",
+    "frame-src https://challenges.cloudflare.com",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    `form-action 'self' https://${clerkHost}`,
+  ].join("; "),
+  "x-frame-options": "DENY",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+  "strict-transport-security": "max-age=31536000",
+};
 await mkdir(output, { recursive: true });
 await writeFile(
   path.join(output, "config.json"),
@@ -59,6 +82,7 @@ await writeFile(
     {
       version: 3,
       routes: [
+        { src: "^/.*$", headers: securityHeaders, continue: true },
         { src: "^/assets/(.*)$", headers: { "cache-control": "public, max-age=31536000, immutable" }, continue: true },
         { src: "^/api(?:/.*)?$", dest: "/api" },
         { handle: "filesystem" },

@@ -368,7 +368,7 @@ router.patch(
           to: [result.resident.email],
           subject: `Booking accepted: ${result.businessName}`,
           text: [
-            `Your booking request for ${result.businessName} was accepted by ${account.user.name}.`,
+            `Your booking request for ${result.businessName} was accepted by ${firstName(account.user.name)}.`,
             "",
             `Student email: ${account.user.email}`,
             "You can reply to this email to arrange the details directly.",
