@@ -236,6 +236,7 @@ r = await call("GET", "/api/messages", { user: DEMO_PAT }); ok("demo guardian se
 r = await call("GET", "/api/admin/businesses", { user: ADMIN }); ok("admin queue shows demo businesses waiting for review", r.data.businesses.some((b) => b.name === "Science Fair Coaching" && b.status === "pending_review"));
 const before = (await db2().query("select count(*)::int as n from email_logs where status = 'sent'")).rows[0].n;
 r = await call("POST", "/api/bookings", { user: DEMO_NINA, json: { businessId: (await call("GET", "/api/listings/search?q=tutoring&type=offering")).data.items[0].id, message: "Need help with homework", preferredTiming: "Monday" } });
+{ const copy = (await db2().query("select 1 from email_logs where subject like 'New booking request:%' and \"to\" = $1", [["launchlanecompany@gmail.com"]])).rows; ok("Launch Lane inbox gets every booking request", copy.length >= 1); }
 const demoMail = (await db2().query("select status, detail from email_logs order by created_at desc limit 1")).rows[0];
 ok("emails between demo accounts are only logged", demoMail.status === "logged", JSON.stringify(demoMail) + " " + r.raw.slice(0, 200));
 r = await call("DELETE", "/api/admin/demo-data", { user: STUDENT }); ok("only admin can remove demo data", r.status === 403);

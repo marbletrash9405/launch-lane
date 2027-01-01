@@ -30,7 +30,7 @@ import {
 import { deriveResidentStreetName } from "../lib/resident-street";
 import { createChatThread } from "../lib/chat-threads";
 // @ts-ignore - the shared mail helper is maintained in JavaScript.
-import { sendEmail } from "../lib/notify.js";
+import { sendEmail, sendNotification } from "../lib/notify.js";
 import { createRateLimiter } from "../lib/rate-limit";
 
 const router = Router();
@@ -224,6 +224,20 @@ router.post(
       const residentStreetName =
         residentProfile.streetName ??
         deriveResidentStreetName(residentProfile.homeAddress);
+      // Launch Lane gets a copy of every request made on the site.
+      await sendNotification({
+        subject: `New booking request: ${result.business.name}`,
+        intro: "A neighbor sent a booking request. The student and their guardian were emailed too.",
+        replyTo: account.user.email,
+        rows: [
+          ["Business", result.business.name],
+          ["Student", `${result.student.name} (${result.student.email})`],
+          ["Resident", `${account.user.name} (${account.user.email})`],
+          ["Home address (private)", residentProfile.homeAddress],
+          ["Preferred timing", result.booking.preferredTiming || "Not provided"],
+          ["Message", result.booking.message],
+        ],
+      });
       await sendEmail({
         to: [result.student.email],
         cc: [result.guardianEmail],
