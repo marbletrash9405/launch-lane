@@ -245,5 +245,26 @@ r = await call("GET", "/api/listings/search?pageSize=48"); ok("Explore back to o
 ok("no demo rows left", (await db2().query("select (select count(*) from users where is_demo) + (select count(*) from businesses b join users u on u.id=b.owner_id where u.is_demo) as n")).rows[0].n == 0);
 r = await call("GET", "/api/auth/me", { user: STUDENT }); ok("real accounts untouched", r.status === 200 && r.data.role === "student");
 r = await call("GET", "/api/admin/demo-data", { user: ADMIN }); ok("status shows nothing loaded", r.data.loaded === false);
+
+console.log("Account tools");
+const post = (path, user, json) => call("POST", "/api/admin/accounts/" + path, { user, json });
+const S = "sam.student@example.test";
+r = await post("lookup", STUDENT, { email: S }); ok("only admin can look up accounts", r.status === 403);
+r = await post("delete", STUDENT, { email: S, confirmEmail: S }); ok("only admin can delete accounts", r.status === 403);
+r = await post("lookup", ADMIN, { email: S }); ok("admin sees what an account holds", r.status === 200 && r.data.counts.businesses >= 1 && r.data.guardianEmail === "pat.parent@example.test", r.raw);
+r = await post("guardian", ADMIN, { email: S, guardianName: "Sam", guardianEmail: "sam.student+x@example.test" }); ok("admin can't set a student as their own guardian", r.status === 400, r.raw);
+r = await post("guardian", ADMIN, { email: S, guardianName: "New Parent", guardianEmail: "new.parent@example.test" }); ok("admin changes the guardian", r.status === 200 && r.data.guardianEmail === "new.parent@example.test", r.raw);
+ok("new guardian replaces the old one in the student's chats", (await db2().query("select (select count(*)::int from chat_thread_participants where email = 'new.parent@example.test') as fresh, (select count(*)::int from chat_thread_participants where email = 'pat.parent@example.test') as old")).rows.every((x) => x.fresh >= 1 && x.old === 0));
+ok("old and new guardian and student are told", (await db2().query("select count(*)::int as n from email_logs where subject like 'Guardian updated%'")).rows[0].n === 3);
+r = await post("delete", ADMIN, { email: S, confirmEmail: "typo@example.test" }); ok("deleting needs the email typed twice", r.status === 400);
+r = await post("delete", ADMIN, { email: "launchlanecompany@gmail.com", confirmEmail: "launchlanecompany@gmail.com" }); ok("admin account can't be deleted", r.status === 403);
+{ const seats = (await db2().query("select count(*)::int as n from chat_thread_participants where email = 'riley.parent@example.test'")).rows[0].n;
+  r = await post("delete", ADMIN, { email: "riley.parent@example.test", confirmEmail: "riley.parent@example.test" }); ok("guardian account deleted", r.status === 200, r.raw);
+  ok("the guardian's seat in the chat stays", (await db2().query("select count(*)::int as n from chat_thread_participants where email = 'riley.parent@example.test'")).rows[0].n === seats && seats >= 1); }
+r = await post("delete", ADMIN, { email: S, confirmEmail: S }); ok("admin deletes an account", r.status === 200, r.raw);
+r = await call("GET", "/api/listings/search?pageSize=48"); ok("their listings are gone", !JSON.stringify(r.data).includes("Sam"), r.raw.slice(0, 300));
+r = await call("GET", logoUrl); ok("their photos are gone", r.status === 404, String(r.status));
+ok("no trace left in the database", (await db2().query("select (select count(*) from users where email = $1)::int + (select count(*) from email_logs where $1 = any(\"to\") or text ilike '%' || $1 || '%')::int as n", [S])).rows[0].n === 0);
+r = await post("lookup", ADMIN, { email: S }); ok("account is gone", r.status === 404);
 await db.end();
 console.log("\nALL FLOW CHECKS PASSED");

@@ -11,6 +11,7 @@ import chatRouter from "./chat";
 import storageRouter from "./storage";
 import searchRouter from "./search";
 import demoRouter from "./demo";
+import accountsRouter from "./accounts";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(chatRouter);
 router.use(storageRouter);
 router.use(searchRouter);
 router.use(demoRouter);
+router.use(accountsRouter);
 
 export default router;

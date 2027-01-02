@@ -10,9 +10,9 @@
  * Object paths stored in the database look like
  *   /objects/uploads/<ownerUserId>/<photoId>
  */
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { get, head, put } from "@vercel/blob";
+import { del, get, head, list, put } from "@vercel/blob";
 
 export const MAX_IMAGE_BYTES = 215040;
 export const PHOTO_CONTENT_TYPE = "image/webp";
@@ -88,4 +88,19 @@ export async function readPhoto(objectPath: string): Promise<Buffer | null> {
     if (error instanceof Error && error.message.startsWith("BLOB_READ_WRITE_TOKEN")) throw error;
     return null;
   }
+}
+
+/** Deletes every photo and logo an account ever uploaded, used or not. */
+export async function deleteOwnerPhotos(ownerId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(ownerId)) throw new Error("Invalid owner id");
+  if (usingBlob()) {
+    for (;;) {
+      const page = await list({ prefix: `uploads/${ownerId}/`, limit: 500 });
+      if (!page.blobs.length) return;
+      await del(page.blobs.map((blob) => blob.url));
+      if (!page.hasMore) return;
+    }
+  }
+  const root = path.resolve(process.env.LOCAL_UPLOAD_DIR || ".local-uploads");
+  await rm(path.join(root, "uploads", ownerId), { recursive: true, force: true });
 }

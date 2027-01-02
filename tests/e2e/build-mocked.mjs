@@ -36,6 +36,8 @@ await build({
         store.set(name, { body: Buffer.from(body), contentType: opts.contentType }); return { pathname: name };
       }
       export async function head(name) { const b = store.get(name); if (!b) throw new Error("not found"); return { size: b.body.length, contentType: b.contentType, pathname: name }; }
+      export async function list({ prefix }) { return { blobs: [...store.keys()].filter((k) => k.startsWith(prefix)).map((k) => ({ url: k, pathname: k })), hasMore: false }; }
+      export async function del(names) { for (const n of [].concat(names)) store.delete(n); }
       export async function get(name, opts) { if (opts.access !== "private") throw new Error("must be private"); const b = store.get(name); if (!b) return null;
         return { statusCode: 200, stream: new Blob([b.body]).stream(), headers: new Headers(), blob: { contentType: b.contentType, size: b.body.length } }; }
     ` }));
