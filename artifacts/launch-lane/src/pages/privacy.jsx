@@ -23,6 +23,7 @@ export default function PrivacyPage() {
 
           <h2>Who can see what</h2>
           <p><strong>The public</strong> sees approved business listings (business name, category, description, pricing, photos, logo, and the student&apos;s first name) and approved job posts with the resident&apos;s street name.</p>
+          <p><strong>A student you ask to book</strong>, and their guardian, see your first name, street name, and message.</p>
           <p><strong>Neighbors and business owners</strong> see an applicant&apos;s first name, age, message, availability, and whether they have another job, only after Launch Lane approves the application. Email addresses are exchanged only once a booking is accepted or a guardian approves a job, so you can coordinate.</p>
           <p><strong>Guardians</strong> see their student&apos;s listings, bookings, applications, and work conversations.</p>
           <p><strong>Launch Lane&apos;s administrator</strong> sees account and submission details, including the street you live on, to review listings, keep students safe, and handle reports. Conversations can be reviewed for safety.</p>
