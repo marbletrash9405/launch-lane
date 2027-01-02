@@ -8,6 +8,7 @@ export function deriveResidentStreetName(homeAddress: string) {
     .replace(/^\d+[a-z]?(?:\s*-\s*\d+[a-z]?)?\s+/i, "")
     .trim();
 
-  if (!streetName || /\d/.test(streetName)) return null;
+  // Numbers are only fine in names like "3rd Street".
+  if (streetName.length < 3 || /\d/.test(streetName.replace(/\b\d+(?:st|nd|rd|th)\b/gi, ""))) return null;
   return streetName.slice(0, 120);
 }

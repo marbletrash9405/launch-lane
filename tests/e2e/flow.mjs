@@ -74,6 +74,7 @@ r = await call("POST", `/api/admin/businesses/${businessId}/review`, { user: ADM
 
 const db = new pg.Client({ connectionString: process.env.DATABASE_URL }); await db.connect();
 const db2 = () => db;
+ok("only the street is saved, never the house number", (await db2().query("select home_address as a from student_profiles limit 1")).rows[0].a === "Example Lane");
 let erows;
 const { rows } = await db.query("select text, to_ from (select text, \"to\" as to_ , created_at from email_logs) e order by created_at desc");
 const link = rows.map((x) => x.text.match(/https?:\/\/[^\s]+\/guardian\/approval\/([A-Za-z0-9_-]+)/)).find(Boolean);
@@ -186,6 +187,7 @@ r = await call("GET", `/api/messages/${thread.id}`, { user: GUARD2 }); ok("appli
 console.log("Resident jobs still work");
 const RES = uid("nina.neighbor@example.test");
 r = await call("POST", "/api/auth/register", { user: RES, json: { role: "resident" } }); ok("resident registers", r.status < 300, r.raw);
+r = await call("PATCH", "/api/auth/profile", { user: RES, json: { homeAddress: "75234", acceptTerms: true } }); ok("a number isn't a street", r.status === 400 && /street/.test(r.data.error), r.raw);
 r = await call("PATCH", "/api/auth/profile", { user: RES, json: { homeAddress: "789 Mercer Pkwy, Farmers Branch", acceptTerms: true } }); ok("resident profile", r.status < 300, r.raw);
 r = await call("POST", "/api/jobs", { user: RES, json: { title: "Rake leaves", category: "Lawn care", description: "Front and back yard leaves.", timing: "Sunday", payText: "$30" } }); ok("resident posts job", r.status === 201 && r.data.businessId === null, r.raw);
 const resJob = r.data.id;

@@ -110,7 +110,7 @@ export default function CompleteProfilePage() {
       <div className="wrap">
         <div className="login-card profile-card">
           <h1>Complete your {account.role} profile</h1>
-          <p className="login-note">Your address and account details stay private. We use your address only to confirm you live in Mercer Crossing.</p>
+          <p className="login-note">Your account details stay private. We ask for your street only to confirm you live in Mercer Crossing.</p>
           <form className="form profile-form" onSubmit={saveProfile}>
             {account.role === "student" && (
               <>
@@ -127,15 +127,19 @@ export default function CompleteProfilePage() {
                   />
                 </label>
                 <label>
-                  Home address
-                  <textarea
-                    autoComplete="street-address"
+                  Street you live on
+                  <input
+                    type="text"
+                    autoComplete="off"
                     required
-                    maxLength="300"
-                    rows="3"
+                    minLength="3"
+                    maxLength="120"
+                    placeholder="Example: Mercer Parkway"
+                    aria-describedby="street-hint"
                     value={homeAddress}
                     onChange={(event) => setHomeAddress(event.target.value)}
                   />
+                  <span className="field-hint" id="street-hint">Just the street name, no house number. Only Launch Lane sees this.</span>
                 </label>
                 <label>
                   Guardian name
@@ -163,15 +167,19 @@ export default function CompleteProfilePage() {
             )}
             {account.role === "resident" && (
               <label>
-                Home address
-                <textarea
-                  autoComplete="street-address"
+                Street you live on
+                <input
+                  type="text"
+                  autoComplete="off"
                   required
-                  maxLength="300"
-                  rows="3"
+                  minLength="3"
+                  maxLength="120"
+                  placeholder="Example: Mercer Parkway"
+                  aria-describedby="street-hint"
                   value={homeAddress}
                   onChange={(event) => setHomeAddress(event.target.value)}
                 />
+                <span className="field-hint" id="street-hint">Just the street name, no house number. Your street name shows on jobs you post. Your house number is never asked for.</span>
               </label>
             )}
             <label className="consent-check">

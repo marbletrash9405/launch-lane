@@ -244,7 +244,7 @@ router.post(
           ["Description", job.description],
           ["Timing", job.timing],
           ["Pay", job.payText],
-          ["Home address (private)", profile.homeAddress],
+          ["Street", profile.homeAddress],
         ],
       });
       const response = await getResidentJob(job.id);
@@ -414,7 +414,7 @@ router.post(
         rows: [
           ["Student", `${firstName(account.user.name)}, age ${profile.age}`],
           ["Student email", account.user.email],
-          ["Private address", profile.homeAddress],
+          ["Street (private)", profile.homeAddress],
           ["Guardian", profile.guardianName],
           ["Guardian email", profile.guardianEmail],
           ...(result.businessName

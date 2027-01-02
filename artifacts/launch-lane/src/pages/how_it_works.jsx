@@ -8,7 +8,7 @@ export const metadata = { title: "How it works" };
 const terms = [
   {
     t: "Safety and privacy",
-    b: `A guardian reviews and signs off on every student listing before it goes live. Guardians are included in Launch Lane group chats and can request removal of the listing at any time. Student home addresses never appear on public listings. We review every address to make sure it's in ${site.community}.`,
+    b: `A guardian reviews and signs off on every student listing before it goes live. Guardians are included in Launch Lane group chats and can request removal of the listing at any time. We never ask for a house number, and a student's street never appears on public listings. We review every street to make sure it's in ${site.community}.`,
   },
   {
     t: "Insurance",

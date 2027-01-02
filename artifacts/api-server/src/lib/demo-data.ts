@@ -135,7 +135,7 @@ export async function addDemoData() {
       await tx.insert(studentProfilesTable).values({
         userId: id,
         age: s.age,
-        homeAddress: `${4100 + STUDENTS.indexOf(s) * 37} Mercer Pkwy, Farmers Branch, TX 75234`,
+        homeAddress: "Mercer Pkwy",
         guardianName: s.guardian,
         guardianEmail: demoEmail(guardianSlug),
       });
@@ -145,7 +145,7 @@ export async function addDemoData() {
       const id = await addUser(r.slug, `${r.first} ${r.last}`, "resident");
       await tx.insert(residentProfilesTable).values({
         userId: id,
-        homeAddress: `${r.number} ${r.street}, Farmers Branch, TX 75234`,
+        homeAddress: r.street,
         streetName: r.street,
       });
     }

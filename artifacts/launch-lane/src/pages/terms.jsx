@@ -24,7 +24,7 @@ export default function TermsPage() {
           <p>You agree to these terms and our <Link href="/privacy">Privacy Policy</Link> by ticking the box when you finish your profile. Because students are under 18, a student&apos;s parent or guardian also agrees to these terms on the student&apos;s behalf when they approve the student&apos;s first listing or job. If a guardian doesn&apos;t agree, the student&apos;s listing or application doesn&apos;t go ahead.</p>
 
           <h2>4. How listings and jobs are reviewed</h2>
-          <p>Launch Lane reviews every account address, business listing, job post, opening, and application before it goes to anyone else, and reviews new photos or logos for approved businesses before they replace the current ones. We may approve, decline, edit for clarity, pause, or remove any listing, post, application, or message, and may suspend accounts, at our discretion, especially to keep students safe.</p>
+          <p>Launch Lane reviews the street on every account, and every business listing, job post, opening, and application before it goes to anyone else, and reviews new photos or logos for approved businesses before they replace the current ones. We may approve, decline, edit for clarity, pause, or remove any listing, post, application, or message, and may suspend accounts, at our discretion, especially to keep students safe.</p>
           <p>Before launch and while we test the site, we may show a few <strong>sample listings</strong> so people can see how Launch Lane works. Sample listings are clearly labeled &ldquo;Sample listing&rdquo;, use made-up names, and are not real students, neighbors, or offers.</p>
 
           <h2>5. Fees, payments and refunds</h2>

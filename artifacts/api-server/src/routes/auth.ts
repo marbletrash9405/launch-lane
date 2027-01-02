@@ -29,6 +29,8 @@ import { createRateLimiter } from "../lib/rate-limit";
 // @ts-ignore - this module preserves the JavaScript email delivery helper.
 import { sendNotification } from "../lib/notify.js";
 
+const STREET_ERROR = "Enter just the name of the street you live on, like Mercer Parkway.";
+
 const router = Router();
 const profileLimiter = createRateLimiter({
   name: "profile",
@@ -168,6 +170,15 @@ router.patch("/auth/profile", profileLimiter, requireSignedIn, async (req, res) 
         res.status(400).json({ error: "Enter an age from 13 to 18 and all required student profile details." });
         return;
       }
+      // We only keep the street. If someone types a full address anyway, the
+      // house number, unit, city and ZIP are dropped before anything is saved.
+      const street = deriveResidentStreetName(parsed.data.homeAddress);
+      if (!street) {
+        res.status(400).json({ error: STREET_ERROR });
+        return;
+      }
+      parsed.data.homeAddress = street;
+
       // The guardian's approval only means something if it isn't the student.
       const guardianEmail = parsed.data.guardianEmail.trim().toLowerCase();
       if (inboxKey(guardianEmail) === inboxKey(identity.email)) {
@@ -219,11 +230,11 @@ router.patch("/auth/profile", profileLimiter, requireSignedIn, async (req, res) 
       if (previous && (previous.age !== parsed.data.age || previous.homeAddress !== parsed.data.homeAddress)) {
         await sendNotification({
           subject: `Student profile changed: ${user.name}`,
-          intro: "A student changed their age or address. Check that it looks right.",
+          intro: "A student changed their age or street. Check that it looks right.",
           rows: [
             ["Student", `${user.name} (${identity.email})`],
             ["Age", `${previous.age} → ${parsed.data.age}`],
-            ["Address", `${previous.homeAddress} → ${parsed.data.homeAddress}`],
+            ["Street", `${previous.homeAddress} → ${parsed.data.homeAddress}`],
             ["Guardian", `${parsed.data.guardianName} (${guardianEmail})`],
           ],
         });
@@ -231,21 +242,27 @@ router.patch("/auth/profile", profileLimiter, requireSignedIn, async (req, res) 
     } else if (user.role === "resident") {
       const parsed = ResidentProfileInput.safeParse(profileBody);
       if (!parsed.success) {
-        res.status(400).json({ error: "Enter your home address to finish your profile." });
+        res.status(400).json({ error: "Enter the street you live on to finish your profile." });
         return;
       }
+      const street = deriveResidentStreetName(parsed.data.homeAddress);
+      if (!street) {
+        res.status(400).json({ error: STREET_ERROR });
+        return;
+      }
+      parsed.data.homeAddress = street;
       await db
         .insert(residentProfilesTable)
         .values({
           userId: user.id,
           ...parsed.data,
-          streetName: deriveResidentStreetName(parsed.data.homeAddress),
+          streetName: street,
         })
         .onConflictDoUpdate({
           target: residentProfilesTable.userId,
           set: {
             ...parsed.data,
-            streetName: deriveResidentStreetName(parsed.data.homeAddress),
+            streetName: street,
           },
         });
     } else {

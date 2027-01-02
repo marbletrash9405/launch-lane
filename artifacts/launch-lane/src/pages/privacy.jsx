@@ -17,16 +17,16 @@ export default function PrivacyPage() {
           <h2>What we collect</h2>
           <p>We only ask for what Launch Lane needs to work.</p>
           <p><strong>Everyone:</strong> your name, email address, and account type, and the date you agreed to our terms. If you sign in with Google, we receive your name and verified email from Google; we never see your Google password.</p>
-          <p><strong>Students:</strong> age, home address, and your parent or guardian&apos;s name and email. <strong>Residents:</strong> home address. We don&apos;t ask for phone numbers, birthdates, school names, or payment details.</p>
+          <p><strong>Students:</strong> age, the street you live on, and your parent or guardian&apos;s name and email. <strong>Residents:</strong> the street you live on. We don&apos;t ask for house numbers, phone numbers, birthdates, school names, or payment details.</p>
           <p><strong>What you submit:</strong> business listings (name, category, description, pricing, photos, logo), booking requests, job posts and openings, job applications (your message, whether you have another job, and your availability), and messages in Launch Lane conversations.</p>
           <p><strong>Technical:</strong> basic request logs (such as time, page, and IP address) kept by our hosting provider to run the site, prevent abuse, and fix problems. We don&apos;t use analytics, advertising trackers, or social media pixels, and we don&apos;t collect precise location.</p>
 
           <h2>Who can see what</h2>
-          <p><strong>The public</strong> sees approved business listings (business name, category, description, pricing, photos, logo, and the student&apos;s first name) and approved job posts with the resident&apos;s street name only, never a house number.</p>
+          <p><strong>The public</strong> sees approved business listings (business name, category, description, pricing, photos, logo, and the student&apos;s first name) and approved job posts with the resident&apos;s street name.</p>
           <p><strong>Neighbors and business owners</strong> see an applicant&apos;s first name, age, message, availability, and whether they have another job, only after Launch Lane approves the application. Email addresses are exchanged only once a booking is accepted or a guardian approves a job, so you can coordinate.</p>
           <p><strong>Guardians</strong> see their student&apos;s listings, bookings, applications, and work conversations.</p>
-          <p><strong>Launch Lane&apos;s administrator</strong> sees account and submission details, including private addresses, to review listings, keep students safe, and handle reports. Conversations can be reviewed for safety.</p>
-          <p>Home addresses are never shown publicly.</p>
+          <p><strong>Launch Lane&apos;s administrator</strong> sees account and submission details, including the street you live on, to review listings, keep students safe, and handle reports. Conversations can be reviewed for safety.</p>
+          <p>A student&apos;s street is never shown publicly. We don&apos;t ask for anyone&apos;s house number, and if you type one, we remove it before saving.</p>
 
           <h2>How we use it</h2>
           <p>To run Launch Lane: confirm people live in Mercer Crossing, review submissions, involve guardians, connect students with neighbors, send account and safety emails, and prevent misuse. We do not sell, rent, or share personal information for money or advertising, and we don&apos;t show ads.</p>

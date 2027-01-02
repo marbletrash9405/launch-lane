@@ -170,7 +170,7 @@ async function emailAdminAboutBusiness(
       ["Category", business.category],
       ["Description", business.description],
       ["Pricing", business.pricingText],
-      ["Home address (private)", profile.homeAddress],
+      ["Street (private)", profile.homeAddress],
       ["Guardian", `${profile.guardianName} <${profile.guardianEmail}>`],
     ],
   });

@@ -52,15 +52,15 @@ export const faqGroups = [
     items: [
       {
         q: "Who can see my personal information?",
-        a: "Neighbors can see the information you choose to include in your public listing, such as the services you offer and your relevant experience. Launch Lane doesn't ask for your phone number, and your home address never appears on public listings.",
+        a: "Neighbors can see the information you choose to include in your public listing, such as the services you offer and your relevant experience. Launch Lane doesn't ask for your phone number or house number, and a student's street never appears on public listings.",
       },
       {
         q: "How does Launch Lane help keep students safe?",
         a: "Launch Lane is limited to Mercer Crossing residents, and guardians review and sign off on student listings and any jobs their student takes through Launch Lane.",
       },
       {
-        q: "Why do you ask for my home address?",
-        a: "We use the address you provide to check that it falls within Mercer Crossing in Farmers Branch, Texas. Your address stays private.",
+        q: "Why do you ask what street I live on?",
+        a: "We use it to check that you live in Mercer Crossing in Farmers Branch, Texas. We don't ask for your house number. A student's street stays private. If a resident posts a job, the street name shows on the post.",
       },
       {
         q: "Can I publish a listing without my guardian's approval?",

@@ -233,7 +233,7 @@ router.post(
           ["Business", result.business.name],
           ["Student", `${result.student.name} (${result.student.email})`],
           ["Resident", `${account.user.name} (${account.user.email})`],
-          ["Home address (private)", residentProfile.homeAddress],
+          ["Street", residentProfile.homeAddress],
           ["Preferred timing", result.booking.preferredTiming || "Not provided"],
           ["Message", result.booking.message],
         ],

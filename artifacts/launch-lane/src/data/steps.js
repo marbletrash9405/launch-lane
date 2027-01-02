@@ -1,7 +1,7 @@
 // Step-by-step text for the Students, Residents and How it works pages.
 
 export const studentSteps = [
-  { t: "Tell us what you offer", b: "Describe your service or business and provide your email, home address, and your guardian's contact details privately." },
+  { t: "Tell us what you offer", b: "Describe your service or business and provide your email, the street you live on, and your guardian's contact details privately." },
   { t: "We review your application", b: "Once we receive your form, we review it before sending it to your guardian for approval." },
   { t: "Get your guardian's approval", b: "Your guardian receives an email to review and sign. Once they approve, your listing goes live." },
   { t: "Connect with neighbors", b: "Neighbors can send you booking requests, and you can apply for jobs they post. Before you start, agree on the work and payment details, discuss safety, and check any insurance requirements." },
