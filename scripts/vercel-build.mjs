@@ -57,13 +57,15 @@ if (!/^[a-z0-9.-]+$/i.test(clerkHost)) throw new Error("The Clerk publishable ke
 const securityHeaders = {
   "content-security-policy": [
     "default-src 'self'",
-    `script-src 'self' https://${clerkHost} https://challenges.cloudflare.com`,
-    `connect-src 'self' https://${clerkHost}`,
+    // *.protect.clerk.com is Clerk's sign-up abuse check; without it sign-up is refused.
+    // Its connections use ports other than 443, hence ":*".
+    `script-src 'self' https://${clerkHost} https://challenges.cloudflare.com https://*.protect.clerk.com`,
+    `connect-src 'self' https://${clerkHost} https://*.protect.clerk.com:*`,
     "img-src 'self' data: blob: https://img.clerk.com",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
     "worker-src 'self' blob:",
-    "frame-src https://challenges.cloudflare.com",
+    "frame-src https://challenges.cloudflare.com https://*.protect.clerk.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "object-src 'none'",
