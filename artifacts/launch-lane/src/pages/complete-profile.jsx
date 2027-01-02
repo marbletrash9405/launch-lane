@@ -110,7 +110,7 @@ export default function CompleteProfilePage() {
       <div className="wrap">
         <div className="login-card profile-card">
           <h1>Complete your {account.role} profile</h1>
-          <p className="login-note">Your account details stay private. We ask for your street only to confirm you live in Mercer Crossing.</p>
+          <p className="login-note">Your account details stay private.</p>
           <form className="form profile-form" onSubmit={saveProfile}>
             {account.role === "student" && (
               <>
@@ -127,7 +127,7 @@ export default function CompleteProfilePage() {
                   />
                 </label>
                 <label>
-                  Street you live on
+                  Your street (to confirm you&apos;re in Mercer Crossing)
                   <input
                     type="text"
                     autoComplete="off"
@@ -167,7 +167,7 @@ export default function CompleteProfilePage() {
             )}
             {account.role === "resident" && (
               <label>
-                Street you live on
+                Your street (to confirm you&apos;re in Mercer Crossing)
                 <input
                   type="text"
                   autoComplete="off"
