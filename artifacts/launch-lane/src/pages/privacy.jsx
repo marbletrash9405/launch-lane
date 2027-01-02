@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 
-const UPDATED = "December 21, 2026";
+const UPDATED = "January 2, 2027";
 
 export default function PrivacyPage() {
   return (

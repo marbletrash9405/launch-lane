@@ -179,7 +179,7 @@ export default function CompleteProfilePage() {
                   value={homeAddress}
                   onChange={(event) => setHomeAddress(event.target.value)}
                 />
-                <span className="field-hint" id="street-hint">Just the street name, no house number. Your street name shows on jobs you post. Your house number is never asked for.</span>
+                <span className="field-hint" id="street-hint">Just the street name, no house number. It shows on jobs you post and to students you book.</span>
               </label>
             )}
             <label className="consent-check">
