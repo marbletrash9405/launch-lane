@@ -85,6 +85,9 @@ await writeFile(
       version: 3,
       routes: [
         { src: "^/.*$", headers: securityHeaders, continue: true },
+        // Browsers keep a saved page's old security headers even after they change
+        // (a 304 reply doesn't replace them), so pages are never saved.
+        { src: "^/(?!api/|assets/|.*\\.[a-z]+$).*$", headers: { "cache-control": "no-store" }, continue: true },
         { src: "^/assets/(.*)$", headers: { "cache-control": "public, max-age=31536000, immutable" }, continue: true },
         { src: "^/api(?:/.*)?$", dest: "/api" },
         { handle: "filesystem" },

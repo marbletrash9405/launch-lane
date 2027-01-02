@@ -209,6 +209,9 @@ p { margin: 0; }
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .consent-check { display: flex; gap: 10px; align-items: flex-start; font-size: .95rem; line-height: 1.45; }
 .consent-check input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--teal); }
+form label.consent-check { display: flex; flex-direction: row; align-items: flex-start; gap: 10px; font-weight: 400; }
+form label.consent-check input[type="checkbox"] { width: 20px; min-width: 20px; height: 20px; margin: 2px 0 0; padding: 0; }
+form label.consent-check span { flex: 1; }
 .listing h3 { font-size: 1.3rem; font-weight: 400; }
 .listing .desc { color: var(--muted); }
 .listing .cat { font-size: .85rem; color: var(--brown); }
